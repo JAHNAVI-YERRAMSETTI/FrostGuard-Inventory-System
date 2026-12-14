@@ -1,0 +1,13 @@
+# Build output
+backend/target/
+frontend/dist/
+frontend/node_modules/
+# Local env / logs / runtime
+*.log
+frontend/.env.local
+backend/uploads/
+uploads/
+.idea/
+.vscode/
+*.iml
+.DS_Store

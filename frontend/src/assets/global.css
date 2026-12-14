@@ -1,0 +1,9 @@
+html, body, #root { height: 100%; }
+body { margin: 0; background: #f4f6f9; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+* { box-sizing: border-box; }
+a { color: inherit; }
+.fg-scroll-x { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.fg-clickable { cursor: pointer; transition: box-shadow .15s ease, transform .15s ease; }
+.fg-clickable:hover { box-shadow: 0 6px 18px rgba(13, 33, 73, .12); transform: translateY(-1px); }
+.recharts-wrapper, .recharts-surface { outline: none; }
+@media print { .no-print { display: none !important; } }
