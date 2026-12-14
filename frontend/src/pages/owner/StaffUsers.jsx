@@ -1,5 +1,7 @@
 import { useState } from 'react';
-import { Box, Button, IconButton, Tooltip, Typography, Chip } from '@mui/material';
+import { Alert, Box, Button, IconButton, Tooltip, Typography, Chip } from '@mui/material';
+import HowToRegIcon from '@mui/icons-material/HowToRegOutlined';
+import PersonRemoveIcon from '@mui/icons-material/PersonRemoveOutlined';
 import AddIcon from '@mui/icons-material/Add';
 import EditIcon from '@mui/icons-material/EditOutlined';
 import KeyIcon from '@mui/icons-material/VpnKeyOutlined';
@@ -28,25 +30,38 @@ export default function StaffUsers() {
     if (!(await confirm({ title: u.active ? 'Deactivate staff account?' : 'Activate staff account?', message: `${u.fullName} will ${u.active ? 'lose' : 'regain'} access immediately.`, confirmLabel: u.active ? 'Deactivate' : 'Activate', color: u.active ? 'error' : 'primary' }))) return;
     try { await api.patch(`/api/staff/${u.id}/active`, null, { params: { value: !u.active } }); success('Account updated'); reload(); } catch (e) { showErr(errorMessage(e)); }
   };
+  const reject = async (u) => {
+    if (!(await confirm({ title: 'Reject this sign-up?', message: `${u.fullName} (@${u.username}) will not get access and the request is removed.`, confirmLabel: 'Reject', color: 'error' }))) return;
+    try { await api.delete(`/api/staff/${u.id}/reject`); success('Sign-up rejected'); reload(); } catch (e) { showErr(errorMessage(e)); }
+  };
+  const pending = (data || []).filter((u) => u.pendingApproval);
   return (
     <>
       <PageHeader title="Staff Accounts" subtitle="Create staff logins and choose exactly what each person can do" icon={<GroupIcon />}
         actions={<Button variant="contained" startIcon={<AddIcon />} onClick={() => setDlg({ mode: 'create' })}>Add staff</Button>} />
+      {pending.length > 0 && (
+        <Alert severity="warning" sx={{ mb: 2 }}>
+          {pending.length} staff sign-up{pending.length > 1 ? 's are' : ' is'} waiting for your approval: {pending.map((u) => u.fullName).join(', ')}. Use the approve (person ✓) button on the row and choose what they can do.
+        </Alert>
+      )}
       <DataTable loading={loading} error={error} onRetry={reload} rows={data} searchKeys={['fullName', 'username', 'email', 'phone']}
         filters={[{ key: 'active', label: 'Status', options: [{ value: 'true', label: 'Active' }, { value: 'false', label: 'Inactive' }] }]}
         columns={[
           { key: 'fullName', label: 'Name', mobile: 'title', render: (u) => <Box><Typography variant="body2" fontWeight={600}>{u.fullName}<DemoChip show={u.demo} /></Typography><Typography variant="caption" color="text.secondary">@{u.username}</Typography></Box> },
           { key: 'phone', label: 'Phone' },
           { key: 'permissions', label: 'Permissions', wide: true, sortable: false, render: (u) => <Box sx={{ display: 'flex', gap: .5, flexWrap: 'wrap', maxWidth: 420 }}>{(u.permissions || []).map((p) => <Chip key={p} size="small" variant="outlined" label={PERM_LABELS[p] || p} sx={{ height: 22, fontSize: 11 }} />)}</Box> },
-          { key: 'active', label: 'Status', render: (u) => <StatusChip value={u.active ? 'ACTIVE' : 'BLOCKED'} text={u.active ? 'Active' : 'Inactive'} /> },
+          { key: 'active', label: 'Status', render: (u) => (u.pendingApproval ? <Chip size="small" color="warning" label="Waiting for approval" /> : <StatusChip value={u.active ? 'ACTIVE' : 'BLOCKED'} text={u.active ? 'Active' : 'Inactive'} />) },
           { key: 'lastLoginAt', label: 'Last login', render: (u) => dateTime(u.lastLoginAt) },
         ]}
-        actions={(u) => <>
+        actions={(u) => (u.pendingApproval ? <>
+          <Tooltip title="Approve"><IconButton size="small" aria-label="Approve" onClick={() => setDlg({ mode: 'approve', user: u })}><HowToRegIcon fontSize="small" color="success" /></IconButton></Tooltip>
+          <Tooltip title="Reject"><IconButton size="small" aria-label="Reject" onClick={() => reject(u)}><PersonRemoveIcon fontSize="small" color="error" /></IconButton></Tooltip>
+        </> : <>
           <Tooltip title="Edit"><IconButton size="small" onClick={() => setDlg({ mode: 'edit', user: u })}><EditIcon fontSize="small" /></IconButton></Tooltip>
           <Tooltip title="Permissions"><IconButton size="small" onClick={() => setDlg({ mode: 'perms', user: u })}><KeyIcon fontSize="small" /></IconButton></Tooltip>
           <Tooltip title="Reset password"><IconButton size="small" onClick={() => setDlg({ mode: 'reset', user: u })}><LockResetIcon fontSize="small" /></IconButton></Tooltip>
           <Tooltip title={u.active ? 'Deactivate' : 'Activate'}><IconButton size="small" onClick={() => toggle(u)}>{u.active ? <BlockIcon fontSize="small" color="error" /> : <CheckCircleIcon fontSize="small" color="success" />}</IconButton></Tooltip>
-        </>}
+        </>)}
         empty={{ title: 'No staff accounts yet', message: 'Add your employees so they can record supplies, stock-in and wastage.' }} />
       <FormDialog open={dlg?.mode === 'create'} title="Add staff account" maxWidth="md" onClose={() => setDlg(null)} submitLabel="Create account" initial={{ permissions: DEFAULTS }}
         subtitle="The staff member must change this temporary password at first login."
@@ -69,6 +84,11 @@ export default function StaffUsers() {
       <FormDialog open={dlg?.mode === 'reset'} title={`Reset password – ${dlg?.user?.fullName || ''}`} maxWidth="xs" onClose={() => setDlg(null)} submitLabel="Reset"
         fields={[{ name: 'newPassword', label: 'New temporary password', type: 'password', required: true }]}
         onSubmit={async (v) => { await api.post(`/api/staff/${dlg.user.id}/reset-password`, v); success('Password reset'); setDlg(null); }} />
+      <FormDialog open={dlg?.mode === 'approve'} title={`Approve ${dlg?.user?.fullName || ''}`} maxWidth="md" onClose={() => setDlg(null)} submitLabel="Approve & give access"
+        initial={{ permissions: DEFAULTS }}
+        subtitle={`@${dlg?.user?.username || ''} signed up as Staff${dlg?.user?.phone ? ` · ${dlg.user.phone}` : ''}. Choose what they can do; they can sign in right after.`}
+        fields={[{ name: 'permissions', label: 'Allowed actions', type: 'checkboxes', options: PERM_OPTS }]}
+        onSubmit={async (v) => { await api.post(`/api/staff/${dlg.user.id}/approve`, v); success('Staff approved – they can sign in now'); setDlg(null); reload(); }} />
       {dialog}
     </>
   );

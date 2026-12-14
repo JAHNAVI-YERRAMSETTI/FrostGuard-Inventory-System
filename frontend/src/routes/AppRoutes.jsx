@@ -5,6 +5,7 @@ import ProtectedRoute from './ProtectedRoute';
 import AppLayout from '../layouts/AppLayout';
 import Landing from '../pages/public/Landing';
 import Login from '../pages/public/Login';
+import Register from '../pages/public/Register';
 import NotFound from '../pages/public/NotFound';
 import Profile from '../pages/common/Profile';
 import MyActivity from '../pages/common/MyActivity';
@@ -57,6 +58,7 @@ export default function AppRoutes() {
       <Routes>
         <Route path="/" element={<Landing />} />
         <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
 
         <Route path="/admin" element={<ProtectedRoute roles={['ADMIN']}><AppLayout /></ProtectedRoute>}>
           <Route index element={<AdminDashboard />} />

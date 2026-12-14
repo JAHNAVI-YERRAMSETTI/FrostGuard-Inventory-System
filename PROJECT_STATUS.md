@@ -39,6 +39,7 @@ Taglines allowed: "Quality is our Motto", "Supplies for all Functions".
 | Reports (16 × PDF + Excel) | ✅ All download |
 | Browser form test (every form filled + submitted, Owner/Staff/Admin, desktop + phone) | ✅ Done 14 Dec 2026 – see tests/e2e |
 | Approval flows in the browser (wastage approve/reject, return decision, audit complete, ticket reply) | ✅ Done 14 Dec 2026 |
+| Registration page (Owner once + Staff with Owner approval, fresh start removes demo data) | ✅ Done 14 Dec 2026, browser-tested (tests/e2e/register.mjs) |
 | Run on owner's own PC with real MySQL 8 | ⏳ Not yet (tested on MariaDB 11.8 in sandbox) |
 | Deployment | ⛔ Not started – waiting for approval |
 

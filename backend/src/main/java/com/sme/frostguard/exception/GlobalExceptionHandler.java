@@ -93,6 +93,11 @@ public class GlobalExceptionHandler {
         return body(HttpStatus.BAD_REQUEST, e.getMessage(), r, null);
     }
 
+    @ExceptionHandler(org.springframework.web.servlet.resource.NoResourceFoundException.class)
+    public ResponseEntity<Map<String, Object>> noRoute(Exception ex, HttpServletRequest req) {
+        return body(HttpStatus.NOT_FOUND, "No such page or API endpoint: " + req.getRequestURI(), req, null);
+    }
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<Map<String, Object>> generic(Exception e, HttpServletRequest r) {
         systemLogService.error("API " + r.getMethod() + " " + r.getRequestURI(), e);

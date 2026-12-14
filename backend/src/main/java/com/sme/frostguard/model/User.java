@@ -36,6 +36,8 @@ public class User extends BaseEntity {
     private boolean protectedAccount = false;
     private boolean setupCompleted = false;
     private boolean demo = false;
+    /** Self-registered staff waiting for the Owner's approval (cannot sign in until approved). */
+    private boolean pendingApproval = false;
     private LocalDateTime lastLoginAt;
     @JsonIgnore
     @ManyToOne

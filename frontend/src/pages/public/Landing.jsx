@@ -99,6 +99,7 @@ export default function Landing() {
             </Typography>
             <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} sx={{ mt: 4 }}>
               <Button size="large" variant="contained" color="secondary" startIcon={<LoginIcon />} onClick={loginBtn} sx={{ px: 4, py: 1.4 }}>{user ? 'Open dashboard' : 'Login to FrostGuard'}</Button>
+              {!user && <Button size="large" variant="outlined" onClick={() => navigate('/register')} sx={{ color: '#fff', borderColor: 'rgba(255,255,255,.4)', px: 4, '&:hover': { borderColor: '#fff' } }}>Create account</Button>}
               <Button size="large" variant="outlined" onClick={() => go('features')} sx={{ color: '#fff', borderColor: 'rgba(255,255,255,.4)', px: 4, '&:hover': { borderColor: '#fff' } }}>Explore features</Button>
             </Stack>
           </Box>

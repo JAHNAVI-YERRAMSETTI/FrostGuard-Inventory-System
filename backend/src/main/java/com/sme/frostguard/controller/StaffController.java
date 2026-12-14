@@ -28,6 +28,8 @@ public class StaffController {
     @PostMapping public ResponseEntity<UserDto> create(@Valid @RequestBody UserCreateRequest r) { return ResponseEntity.status(HttpStatus.CREATED).body(users.ownerCreateStaff(r)); }
     @PutMapping("/{id}") public UserDto update(@PathVariable Long id, @Valid @RequestBody UserUpdateRequest r) { return users.ownerUpdateStaff(id, r); }
     @PutMapping("/{id}/permissions") public UserDto perms(@PathVariable Long id, @Valid @RequestBody PermissionsRequest r) { return users.ownerSetPermissions(id, r.permissions()); }
+    @PostMapping("/{id}/approve") public UserDto approve(@PathVariable Long id, @RequestBody PermissionsRequest r) { return users.ownerApproveStaff(id, r.permissions()); }
+    @DeleteMapping("/{id}/reject") public Map<String, String> reject(@PathVariable Long id) { users.ownerRejectStaff(id); return Map.of("message", "Sign-up rejected"); }
     @PatchMapping("/{id}/active") public UserDto active(@PathVariable Long id, @RequestParam boolean value) { return users.ownerSetActive(id, value); }
     @PostMapping("/{id}/reset-password") public Map<String, String> reset(@PathVariable Long id, @Valid @RequestBody ResetPasswordRequest r) {
         users.ownerResetPassword(id, r);

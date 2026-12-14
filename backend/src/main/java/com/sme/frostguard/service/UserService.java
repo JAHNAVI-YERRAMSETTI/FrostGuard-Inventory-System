@@ -53,6 +53,9 @@ public class UserService {
         try {
             auth = authManager.authenticate(new UsernamePasswordAuthenticationToken(req.username().trim(), req.password()));
         } catch (DisabledException e) {
+            users.findByUsernameIgnoreCase(req.username().trim()).filter(User::isPendingApproval).ifPresent(x -> {
+                throw new BusinessException("Your account is waiting for the Owner's approval. You can sign in once the Owner approves it.");
+            });
             syslog.warn("Auth", "Login attempt on deactivated account '" + req.username() + "'", null);
             throw e;
         } catch (Exception e) {
@@ -199,6 +202,25 @@ public class UserService {
     }
 
     @Transactional
+    public UserDto ownerApproveStaff(Long id, Set<String> perms) {
+        User u = staff(id);
+        if (!u.isPendingApproval()) throw new BusinessException("This account is not waiting for approval");
+        u.setPermissions(resolvePermissions(perms == null ? Set.of() : perms));
+        u.setPendingApproval(false);
+        u.setActive(true);
+        activity.log("STAFF_APPROVED", "User Management", "Approved staff sign-up '" + u.getUsername() + "' with permissions " + codes(u));
+        return toDto(u);
+    }
+
+    @Transactional
+    public void ownerRejectStaff(Long id) {
+        User u = staff(id);
+        if (!u.isPendingApproval()) throw new BusinessException("Only pending sign-ups can be rejected. Deactivate active accounts instead.");
+        activity.log("STAFF_REJECTED", "User Management", "Rejected staff sign-up '" + u.getUsername() + "'");
+        users.delete(u);
+    }
+
+    @Transactional
     public void ownerResetPassword(Long id, ResetPasswordRequest r) {
         User u = staff(id);
         checkStrength(r.newPassword());
@@ -278,6 +300,6 @@ public class UserService {
         UserPrincipal p = new UserPrincipal(u);
         return new UserDto(u.getId(), u.getFullName(), u.getUsername(), u.getEmail(), u.getPhone(), u.getRole().getName().name(),
                 u.isActive(), u.isMustChangePassword(), u.isProtectedAccount(), u.isSetupCompleted(), u.isDemo(),
-                p.getPermissions(), u.getLastLoginAt(), u.getCreatedAt());
+                p.getPermissions(), u.getLastLoginAt(), u.getCreatedAt(), u.isPendingApproval());
     }
 }

@@ -39,6 +39,12 @@ npm run dev
 Open http://localhost:5173 . From a phone on the same Wi-Fi use http://<laptop-ip>:5173 .
 Production build: `npm run build` (output in `frontend/dist`).
 
+## Registration (real use)
+1. Open http://localhost:5173/register (or **Create an account** on the sign-in page).
+2. **Owner** registers first, only once. Tick *Start fresh* to remove the sample DEMO DATA and turn off the demo Owner/Staff logins. The Owner lands on the setup wizard.
+3. **Staff** register on the same page. Their account stays locked ("waiting for approval") until the Owner opens **Staff Accounts**, presses **Approve** and ticks what they can do (or **Reject**). The Owner gets a notification for each sign-up.
+4. More Owner accounts can only be created by the Admin.
+
 ## Demo logins (development only – change before real use)
 | Role  | Username | Password  |
 |-------|----------|-----------|

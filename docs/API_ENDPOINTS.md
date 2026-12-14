@@ -1,6 +1,6 @@
 # FrostGuard – REST API endpoints (126)
 
-All under `/api`, JWT bearer auth except `/api/auth/login` and `/api/public/*`. Access is enforced server-side with `@PreAuthorize`.
+All under `/api`, JWT bearer auth except `/api/auth/login`, `/api/auth/registration-status`, `/api/auth/register/*` and `/api/public/*`. Access is enforced server-side with `@PreAuthorize`.
 
 ### AccountController
 
@@ -50,6 +50,11 @@ All under `/api`, JWT bearer auth except `/api/auth/login` and `/api/public/*`. 
 ### AuthController
 
 - `POST /api/auth/login`
+- `GET /api/auth/registration-status` (public) – is an Owner registered, is demo data present
+- `POST /api/auth/register/owner` (public) – first Owner only; `removeDemoData` true by default; returns a login token
+- `POST /api/auth/register/staff` (public) – creates a locked Staff account waiting for Owner approval
+- `POST /api/staff/{id}/approve` (Owner) – body `{permissions:[...]}`, unlocks the account
+- `DELETE /api/staff/{id}/reject` (Owner) – removes a pending sign-up
 - `GET /api/auth/me`
 - `PUT /api/auth/profile`
 - `POST /api/auth/change-password`

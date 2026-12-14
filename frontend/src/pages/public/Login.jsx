@@ -55,7 +55,7 @@ export default function Login() {
             <CardContent sx={{ p: { xs: 3, sm: 4 } }}>
               <Box sx={{ display: { md: 'none' }, mb: 2 }}><Logo size={34} /></Box>
               <Typography variant="h5">Sign in</Typography>
-              <Typography variant="body2" color="text.secondary" sx={{ mt: .5, mb: 3 }}>Use the account given by your administrator or owner.</Typography>
+              <Typography variant="body2" color="text.secondary" sx={{ mt: .5, mb: 3 }}>Sign in with your FrostGuard username and password.</Typography>
               {loc.state?.expired && <Alert severity="info" sx={{ mb: 2 }}>Your session expired. Please sign in again.</Alert>}
               {err && <Alert severity="error" sx={{ mb: 2 }}>{err}</Alert>}
               <form onSubmit={submit} noValidate>
@@ -66,6 +66,9 @@ export default function Login() {
                   InputProps={{ endAdornment: <InputAdornment position="end"><IconButton onClick={() => setShow(!show)} edge="end" aria-label="toggle password">{show ? <VisibilityOff /> : <Visibility />}</IconButton></InputAdornment> }} />
                 <Button type="submit" fullWidth size="large" variant="contained" disabled={busy} sx={{ mt: 1, py: 1.3 }} startIcon={busy ? <CircularProgress size={18} color="inherit" /> : null}>Sign in</Button>
               </form>
+              <Typography variant="body2" color="text.secondary" sx={{ mt: 2.5, textAlign: 'center' }}>
+                New here? <Link component={RouterLink} to="/register" underline="hover" fontWeight={600}>Create an account</Link>
+              </Typography>
               <Divider sx={{ my: 3 }} />
               <Typography variant="caption" color="text.secondary" component="div">
                 Forgot your password? Contact the Owner (staff) or the FrostGuard administrator to reset it.

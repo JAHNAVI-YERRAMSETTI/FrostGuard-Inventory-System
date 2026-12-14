@@ -16,7 +16,20 @@ import com.sme.frostguard.service.UserService;
 @RequestMapping("/api/auth")
 public class AuthController {
     private final UserService users;
-    public AuthController(UserService users) { this.users = users; }
+    private final com.sme.frostguard.service.RegistrationService registration;
+    public AuthController(UserService users, com.sme.frostguard.service.RegistrationService registration) { this.users = users; this.registration = registration; }
+
+    @GetMapping("/registration-status")
+    public RegistrationStatus registrationStatus() { return registration.status(); }
+
+    @PostMapping("/register/owner")
+    public ResponseEntity<LoginResponse> registerOwner(@Valid @RequestBody RegisterRequest r) { return ResponseEntity.status(HttpStatus.CREATED).body(registration.registerOwner(r)); }
+
+    @PostMapping("/register/staff")
+    public ResponseEntity<Map<String, Object>> registerStaff(@Valid @RequestBody RegisterRequest r) {
+        UserDto u = registration.registerStaff(r);
+        return ResponseEntity.status(HttpStatus.CREATED).body(Map.of("message", "Account requested. You can sign in after the Owner approves it.", "username", u.username()));
+    }
 
     @PostMapping("/login")
     public LoginResponse login(@Valid @RequestBody LoginRequest r) { return users.login(r); }
