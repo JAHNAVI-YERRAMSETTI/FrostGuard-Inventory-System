@@ -63,4 +63,4 @@ auth · public/business · products · categories · units · inventory (stock, 
 Every protected endpoint is checked on the server with Spring Security (`@PreAuthorize`); Staff never receive purchase-cost values in API responses.
 
 
-See **PROJECT_STATUS.md** for the full handoff (status, decisions, next steps) and **docs/API_ENDPOINTS.md** for every endpoint.
+See **PROJECT_STATUS.md** for the full handoff (status, decisions, next steps) and **docs/API_ENDPOINTS.md** for every endpoint. A step-by-step owner walkthrough with sample data is in **docs/SETUP_GUIDE.md** (PDF: docs/FrostGuard_Setup_Guide.pdf).

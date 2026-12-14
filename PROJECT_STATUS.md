@@ -40,6 +40,7 @@ Taglines allowed: "Quality is our Motto", "Supplies for all Functions".
 | Browser form test (every form filled + submitted, Owner/Staff/Admin, desktop + phone) | ✅ Done 14 Dec 2026 – see tests/e2e |
 | Approval flows in the browser (wastage approve/reject, return decision, audit complete, ticket reply) | ✅ Done 14 Dec 2026 |
 | Registration page (Owner once + Staff with Owner approval, fresh start removes demo data) | ✅ Done 14 Dec 2026, browser-tested (tests/e2e/register.mjs) |
+| Setup guide (run commands + 10-step owner walkthrough with sample data) | ✅ docs/SETUP_GUIDE.md and docs/FrostGuard_Setup_Guide.pdf (14 Dec 2026) |
 | Run on owner's own PC with real MySQL 8 | ⏳ Not yet (tested on MariaDB 11.8 in sandbox) |
 | Deployment | ⛔ Not started – waiting for approval |
 
