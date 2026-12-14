@@ -70,6 +70,11 @@ export default function Returns() {
           if (v.returnType === 'CUSTOMER' && !v.customerId) e.customerId = 'Select the customer';
           if (v.returnType === 'SUPPLIER' && !v.supplierId) e.supplierId = 'Select the supplier';
           if (!v.batchId && !v.supplyItemId) e.batchId = 'Select the batch';
+          if (v.returnType === 'CUSTOMER' && v.supplyItemId) {
+            const s = (profile.data?.supplies || []).find((x) => x.supplyItemId === v.supplyItemId);
+            const left = s ? s.quantity - (s.returned || 0) : 0;
+            if (s && Number(v.quantity) > left) e.quantity = `Only ${left} can still be returned`;
+          }
           return e;
         }}
         onSubmit={async (v) => {

@@ -37,8 +37,9 @@ Taglines allowed: "Quality is our Motto", "Supplies for all Functions".
 | API test run | ✅ 110 / 110 checks passed |
 | UI smoke test (every page, all 3 roles, desktop + phone width) | ✅ No errors, no endless loading, no horizontal scroll |
 | Reports (16 × PDF + Excel) | ✅ All download |
-| Run on owner's own PC with real MySQL 8 | ⏳ Not yet (tested on MariaDB in sandbox) |
-| Manual click-through of every form | ⏳ Not yet (forms tested via API) |
+| Browser form test (every form filled + submitted, Owner/Staff/Admin, desktop + phone) | ✅ Done 14 Dec 2026 – see tests/e2e |
+| Approval flows in the browser (wastage approve/reject, return decision, audit complete, ticket reply) | ✅ Done 14 Dec 2026 |
+| Run on owner's own PC with real MySQL 8 | ⏳ Not yet (tested on MariaDB 11.8 in sandbox) |
 | Deployment | ⛔ Not started – waiting for approval |
 
 ## 4. Folder structure
@@ -48,6 +49,7 @@ FrostGuard/
 ├── README.md                 run instructions
 ├── PROJECT_STATUS.md         this handoff file
 ├── docs/API_ENDPOINTS.md     all 126 REST endpoints
+├── tests/e2e/                Puppeteer browser tests (pages, forms, approvals)
 ├── backend/
 │   ├── pom.xml
 │   ├── database/frostguard_db_schema.sql   reference schema (28 tables)
@@ -129,7 +131,7 @@ user_permissions, users, wastage.
 
 ## 9. What remains / next steps (in order)
 1. Run on the owner's PC with real **MySQL 8** and fix anything environment-specific.
-2. Click through every form by hand (Products, Stock In/Out, Purchases, Wastage, Returns, Transfers, Audits, Temperature, Expenses, Staff) on desktop and phone.
+2. (Done 14 Dec) Browser form tests. Fixes from that run: returns list now hides supply lines with nothing left to return and checks the quantity before saving; stock audit completion now corrects against the batch quantity at completion time (stock may move during an audit); freezer min/max temperature must differ.
 3. Collect the owner's review feedback and apply changes.
 4. Before real use: change all default passwords, set `FROSTGUARD_JWT_SECRET` (≥ 32 chars) and `DB_PASSWORD` env vars, remove demo data.
 5. Optional polish: remove the explicit `DaoAuthenticationProvider` bean (startup WARN only); clean unchecked-cast warnings in ReportService.

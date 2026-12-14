@@ -46,7 +46,7 @@ public class PartnerController {
             Map<String, Object> r = new LinkedHashMap<>();
             r.put("supplyItemId", i.getId()); r.put("supplyId", i.getSupply().getId()); r.put("date", i.getSupply().getSupplyDate());
             r.put("product", i.getProduct().getName()); r.put("batch", i.getBatch().getBatchNumber()); r.put("batchId", i.getBatch().getId());
-            r.put("quantity", i.getQuantity()); r.put("returned", i.getReturnedQuantity()); r.put("price", i.getSellingPrice()); r.put("value", i.getLineTotal());
+            r.put("quantity", i.getQuantity()); Long ret = returns.sumReturnedForSupplyItem(i.getId()); r.put("returned", ret == null ? 0 : ret); r.put("price", i.getSellingPrice()); r.put("value", i.getLineTotal());
             r.put("reference", i.getSupply().getReference());
             return r;
         }).toList());

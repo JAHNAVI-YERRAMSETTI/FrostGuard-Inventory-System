@@ -81,7 +81,7 @@ function Locations() {
           { name: 'description', label: 'Description', type: 'textarea' },
           { name: 'active', label: 'Active', type: 'switch' },
         ]}
-        validate={(v) => (v.minTemp !== '' && v.maxTemp !== '' && v.minTemp != null && v.maxTemp != null && Number(v.minTemp) > Number(v.maxTemp) ? { maxTemp: 'Max must be above min' } : {})}
+        validate={(v) => (v.minTemp !== '' && v.maxTemp !== '' && v.minTemp != null && v.maxTemp != null && Number(v.minTemp) >= Number(v.maxTemp) ? { maxTemp: 'Max must be above min' } : {})}
         onSubmit={async (v) => { if (dlg.row) await api.put(`/api/locations/${dlg.row.id}`, v); else await api.post('/api/locations', v); success('Location saved'); setDlg(null); reload(); }} />
     </>
   );

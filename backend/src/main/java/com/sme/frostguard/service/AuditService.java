@@ -80,13 +80,18 @@ public class AuditService {
         if (missing > 0) throw new BusinessException(missing + " batch(es) have no physical count yet");
         int corrections = 0;
         for (StockAuditItem i : a.getItems()) {
-            if (i.getDifference() != null && i.getDifference() != 0) {
+            // stock may have moved since the audit started: correct against the batch's quantity right now
+            int current = i.getBatch().getAvailableQuantity() == null ? 0 : i.getBatch().getAvailableQuantity();
+            int delta = i.getPhysicalQuantity() - current;
+            if (delta != 0) {
                 if ((i.getReason() == null || i.getReason().isBlank())) throw new BusinessException("Enter a reason for the difference in batch " + i.getBatch().getBatchNumber());
-                inventory.applyChange(i.getBatch(), MovementType.AUDIT_CORRECTION, i.getDifference(),
-                        "Audit #" + a.getId() + ": system " + i.getSystemQuantity() + ", physical " + i.getPhysicalQuantity() + " – " + i.getReason(), "AUDIT", a.getId(), null);
+                inventory.applyChange(i.getBatch(), MovementType.AUDIT_CORRECTION, delta,
+                        "Audit #" + a.getId() + ": system " + current + ", physical " + i.getPhysicalQuantity() + " – " + i.getReason(), "AUDIT", a.getId(), null);
                 i.setApplied(true);
                 corrections++;
             }
+            i.setSystemQuantity(current);
+            i.setDifference(delta);
         }
         a.setStatus(AuditStatus.COMPLETED);
         a.setCompletedBy(userService.currentUser());
